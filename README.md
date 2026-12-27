@@ -1,3 +1,7 @@
+<h1 align="center">
+  <img src="docs/assets/banner.svg" width="100%" alt="renderCV — Build a resume · Preview · Export PDF">
+</h1>
+
 <p align="center">
   <!-- Core -->
   <img src="https://img.shields.io/github/license/H0NEYP0T-466/renderCV?style=for-the-badge&color=brightgreen" alt="GitHub License">
@@ -267,4 +271,4 @@ All contributors and participants agree to the [Contributor Covenant 2.1](./CODE
 
 <br>
 
-<p align="center">Made with ❤ by <a href="https://github.com/H0NEYP0T-466">H0NEYP0T-466</a></p>
+<p align="center">Made with 💙 by <a href="https://github.com/H0NEYP0T-466">H0NEYP0T-466</a></p>

@@ -1,17 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
-<title id="t">renderCV</title><desc id="d">A floating résumé page with elegant typographic composition on a warm paper background. All contents are symbolic.</desc>
-<defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f8f4eb"/><stop offset="1" stop-color="#e9ddc9"/></linearGradient><linearGradient id="page" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f5f0e7"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#355b72"/><stop offset="1" stop-color="#193749"/></linearGradient></defs>
-<rect width="1200" height="300" rx="21" fill="url(#paper)"/>
-<path d="M0 0H422C497 67 466 228 340 300H0Z" fill="#d8c7ad"/>
-<g transform="translate(222 150) rotate(-10)">
-<rect x="-95" y="-111" width="191" height="245" rx="4" fill="#806b54" opacity=".16" transform="translate(11 12)"/>
-<rect x="-95" y="-122" width="191" height="245" rx="4" fill="url(#page)" stroke="#d9cdbc"/>
-<rect x="-95" y="-122" width="191" height="55" fill="url(#blue)"/>
-<circle cx="-62" cy="-95" r="15" fill="#dbe5e4"/>
-<g fill="#e9f2f3"><rect x="-37" y="-104" width="88" height="7" rx="2"/><rect x="-37" y="-90" width="58" height="4" rx="1"/></g>
-<g fill="#365568"><rect x="-74" y="-47" width="51" height="7"/><rect x="-74" y="16" width="56" height="7"/><rect x="-74" y="74" width="49" height="7"/></g>
-<g fill="#afb9b8"><rect x="-74" y="-32" width="146" height="3"/><rect x="-74" y="-22" width="121" height="3"/><rect x="-74" y="-12" width="138" height="3"/><rect x="-74" y="33" width="145" height="3"/><rect x="-74" y="43" width="99" height="3"/><rect x="-74" y="53" width="129" height="3"/><rect x="-74" y="89" width="143" height="3"/><rect x="-74" y="99" width="103" height="3"/></g>
-</g>
-<text x="488" y="169" fill="#233f52" font-family="Georgia,serif" font-size="117" letter-spacing="-8" font-weight="bold">renderCV</text>
-<text x="495" y="219" font-family="Arial,sans-serif" font-size="28" fill="#655e52">Compose a résumé that looks like you.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img">
+<title>renderCV</title><desc>Two résumé layouts show a choice between a single column and a colored sidebar.</desc>
+<path fill="#f2efe9" d="M0 0h1200v300H0z"/>
+<text x="56" y="155" font-size="112" font-family="Georgia,serif" fill="#242c36">render<tspan fill="#964c32">CV</tspan></text>
+<text x="63" y="212" font-size="32" font-family="Arial,sans-serif" fill="#242c36">Build and export your résumé</text>
+<g stroke="#d3ccc3" stroke-width="2" fill="white">
+<rect x="670" y="26" width="191" height="248"/>
+<rect x="915" y="26" width="191" height="248"/></g>
+<path fill="#184746" d="M915 26h66v248h-66z"/>
+<circle cx="948" cy="73" r="21" fill="#f2efe9"/>
+<path stroke="#f2efe9" stroke-width="5" d="M929 123h38m-38 18h32m-32 18h37m-37 32h27"/>
+<path stroke="#964c32" stroke-width="10" d="M696 59h114M696 112h70M696 191h68"/>
+<path stroke="#184746" stroke-width="10" d="M995 59h88m-88 54h55m-55 78h62"/>
+<path stroke="#8c9196" stroke-width="5" d="M696 79h136M696 134h136m-136 16h128m-128 16h100M696 215h130m-130 16h108M995 79h79M995 134h91m-91 16h88m-88 16h68M995 215h91m-91 16h80"/>
 </svg>

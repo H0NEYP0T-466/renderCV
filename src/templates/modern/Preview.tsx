@@ -1,157 +1,64 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { useResume } from '../../context/ResumeContext';
-import type { ResumeData, SectionId } from '../../types';
-import { Header } from './sections/Header';
-import { Summary } from './sections/Summary';
-import { Experience } from './sections/Experience';
-import { Education } from './sections/Education';
-import { Projects } from './sections/Projects';
-import { Skills } from './sections/Skills';
-import { Awards } from './sections/Awards';
+import { useEffect, useRef, useState } from 'react';
+import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { useResumePdf } from '../../context/ResumePdfContext';
 import './Preview.css';
 
-const PAGE_PX = (297 - 32) * (96 / 25.4);
+GlobalWorkerOptions.workerSrc = workerUrl;
 
-function getSectionComponent(
-  id: SectionId
-): ((props: { data: unknown }) => ReactElement | null) | null {
-  switch (id) {
-    case 'summary':
-      return ({ data }) => <Summary summary={data as string} />;
-    case 'experience':
-      return ({ data }) => <Experience experience={data as ResumeData['experience']} />;
-    case 'education':
-      return ({ data }) => <Education education={data as ResumeData['education']} />;
-    case 'projects':
-      return ({ data }) => <Projects projects={data as ResumeData['projects']} />;
-    case 'skills':
-      return ({ data }) => <Skills skills={data as ResumeData['skills']} />;
-    case 'awards':
-      return ({ data }) => <Awards awards={data as ResumeData['awards']} />;
-    default:
-      return null;
-  }
-}
-
-interface SectionNode {
-  id: SectionId;
-  data: unknown;
-}
-
-function getDataKey(id: SectionId): keyof ResumeData {
-  return id as keyof ResumeData;
+function PdfPage({ document, number }: { document: PDFDocumentProxy; number: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let canceled = false;
+    let cancelRender: (() => void) | undefined;
+    const canvas = canvasRef.current;
+    void document.getPage(number).then(page => {
+      if (canceled || !canvas) return;
+      const viewport = page.getViewport({ scale: 1.8 });
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const task = page.render({ canvas, viewport });
+      cancelRender = () => task.cancel();
+      return task.promise;
+    }).catch(error => {
+      if (!canceled && error?.name !== 'RenderingCancelledException') console.error('PDF preview page:', error);
+    });
+    return () => { canceled = true; cancelRender?.(); };
+  }, [document, number]);
+  return <div className="preview-page"><canvas ref={canvasRef} role="img" aria-label={'Résumé, page ' + number} /></div>;
 }
 
 export function ModernPreview() {
-  const { state } = useResume();
-  const { data, sections } = state;
-  const sortedSections = useMemo(
-    () => [...sections].sort((a, b) => a.order - b.order).filter((s) => s.enabled),
-    [sections]
-  );
-
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [pages, setPages] = useState<number[][] | null>(null);
-
-  const dataKey = useMemo(() => JSON.stringify(data), [data]);
-
-  const nodes: SectionNode[] = useMemo(() => {
-    const result: SectionNode[] = [];
-    for (const section of sortedSections) {
-      const sectionData = data[getDataKey(section.id)];
-      if (!sectionData) continue;
-      if (section.id === 'summary' && !(sectionData as string)?.trim()) continue;
-      if (Array.isArray(sectionData) && sectionData.length === 0) continue;
-      result.push({ id: section.id, data: sectionData });
-    }
-    return result;
-  }, [data, sortedSections]);
-
+  const { blob, pending, error } = useResumePdf();
+  const [loaded, setLoaded] = useState<{ source: Blob; document: PDFDocumentProxy } | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
   useEffect(() => {
-    const host = measureRef.current;
-    if (!host) return;
-
-    let cancelled = false;
-
-    const measure = () => {
-      if (cancelled || !host) return;
-      const kids = Array.from(host.children) as HTMLElement[];
-      if (kids.length === 0) {
-        setPages([[]]);
-        return;
-      }
-
-      const headerH = kids[0].getBoundingClientRect().height ?? 0;
-      const heights: number[] = [];
-      for (let i = 1; i < kids.length; i++) {
-        heights.push(kids[i].getBoundingClientRect().height ?? 0);
-      }
-
-      const ranges: number[][] = [];
-      let currentPage: number[] = [];
-      let used = headerH;
-
-      for (let i = 0; i < heights.length; i++) {
-        const h = heights[i];
-        if (h === 0) continue;
-        if (used + h > PAGE_PX && currentPage.length > 0) {
-          ranges.push(currentPage);
-          currentPage = [i];
-          used = h;
-        } else {
-          currentPage.push(i);
-          used += h;
+    if (!blob) return;
+    let canceled = false;
+    let destroy: (() => void) | undefined;
+    void blob.arrayBuffer().then(buffer => {
+      if (canceled) return;
+      const loading = getDocument({ data: new Uint8Array(buffer) });
+      destroy = () => { void loading.destroy().catch(() => {}); };
+      return loading.promise.then(document => {
+        if (!canceled) {
+          setFailure(null);
+          setLoaded({ source: blob, document });
         }
-      }
-      if (currentPage.length > 0) ranges.push(currentPage);
-      if (ranges.length === 0) ranges.push([]);
-
-      setPages(ranges);
-    };
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(measure);
+      });
+    }).catch(err => {
+      if (!canceled) setFailure(err instanceof Error ? err.message : 'Unable to display the PDF.');
     });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataKey, nodes]);
-
-  function renderSection(node: SectionNode): ReactElement | null {
-    const Component = getSectionComponent(node.id);
-    if (!Component) return null;
-    return <Component key={node.id} data={node.data} />;
-  }
-
-  return (
-    <div className="preview-pages">
-      <div
-        ref={measureRef}
-        className="preview-measure"
-        aria-hidden="true"
-      >
-        <Header header={data.header} />
-        {nodes.map(renderSection)}
-      </div>
-
-      {pages &&
-        pages.map((pageIdxArr, pageIdx) => (
-          <Fragment key={pageIdx}>
-            <div className="preview-page-sizer">
-              <div className="preview-page">
-                {pageIdx === 0 && <Header header={data.header} />}
-                {pageIdxArr.map((nodeIdx) => renderSection(nodes[nodeIdx]))}
-              </div>
-            </div>
-            {pageIdx < pages.length - 1 && (
-              <div className="preview-page-break">
-                <span>Page {pageIdx + 1} end — continues on page {pageIdx + 2}</span>
-              </div>
-            )}
-          </Fragment>
-        ))
-      }
+    return () => { canceled = true; destroy?.(); };
+  }, [blob]);
+  const current = loaded?.source === blob ? loaded.document : null;
+  return <div className="preview-pages">
+    <div className="preview-status" role="status">
+      <span className="preview-label">CLASSIC · A4</span>
+      <span>{error || failure ? 'Preview error' : pending || !current ? 'Updating preview…' : `${current.numPages} page${current.numPages === 1 ? '' : 's'} · PDF preview`}</span>
     </div>
-  );
+    {error || failure ? <div className="preview-error" role="alert">{error || failure}</div> : null}
+    {current && Array.from({ length: current.numPages }, (_, i) => <PdfPage key={i} document={current} number={i + 1} />)}
+    {!current && !error && !failure ? <div className="preview-page preview-placeholder">Preparing your résumé…</div> : null}
+  </div>;
 }

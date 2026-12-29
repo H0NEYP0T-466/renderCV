@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { ResumeProvider, useResume } from './context/ResumeContext';
+import { ResumePdfProvider } from './context/ResumePdfContext';
 import { EditorPanel } from './components/editor/EditorPanel';
 import { PreviewPanel } from './components/preview/PreviewPanel';
 import { ExportButton } from './components/export/ExportButton';
@@ -117,7 +118,7 @@ function AppContent() {
 export default function App() {
   return (
     <ResumeProvider>
-      <AppContent />
+      <ResumePdfProvider><AppContent /></ResumePdfProvider>
     </ResumeProvider>
   );
 }

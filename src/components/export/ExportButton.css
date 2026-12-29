@@ -27,3 +27,5 @@
     display: inline;
   }
 }
+
+.export-btn:disabled { opacity:.55; cursor:not-allowed; }

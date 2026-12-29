@@ -1,36 +1,27 @@
-import { pdf } from '@react-pdf/renderer';
 import { Download } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
-import { ResumeDocument } from '../../templates/modern/ResumeDocument';
+import { useResumePdf } from '../../context/ResumePdfContext';
 import './ExportButton.css';
 
 export function ExportButton() {
   const { state } = useResume();
-
-  const handleExport = async () => {
-    try {
-      const blob = await pdf(
-        <ResumeDocument data={state.data} sections={state.sections} />
-      ).toBlob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      const name = state.data.header.name.trim() || 'resume';
-      link.href = url;
-      link.download = `${name.replace(/\s+/g, '_')}_Resume.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('PDF export failed:', err);
-      alert('Failed to export PDF. Please try again.');
-    }
+  const { blob, pending, error } = useResumePdf();
+  const handleExport = () => {
+    if (!blob || pending || error) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const name = state.data.header.name.trim() || 'resume';
+    link.href = url;
+    link.download = name.replace(/[^a-zA-Z0-9_-]+/g, '_') + '_Resume.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
-
   return (
-    <button onClick={handleExport} className="export-btn" aria-label="Export resume as PDF">
+    <button onClick={handleExport} disabled={!blob || pending || !!error} className="export-btn" aria-label="Export resume as PDF">
       <Download size={16} />
-      <span className="export-btn__label">Export PDF</span>
+      <span className="export-btn__label">{pending ? 'Preparing PDF…' : 'Export PDF'}</span>
     </button>
   );
 }

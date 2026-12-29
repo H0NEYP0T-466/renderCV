@@ -214,6 +214,8 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// The provider and its consumer hook intentionally share one context module.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useResume(): ResumeContextValue {
   const ctx = useContext(ResumeContext);
   if (!ctx) throw new Error('useResume must be used within ResumeProvider');

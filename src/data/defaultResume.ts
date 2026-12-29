@@ -24,9 +24,9 @@ export const defaultSections: SectionConfig[] = [
   { id: 'summary', label: 'Summary', enabled: true, order: 0 },
   { id: 'experience', label: 'Experience', enabled: true, order: 1 },
   { id: 'education', label: 'Education', enabled: true, order: 2 },
-  { id: 'projects', label: 'Projects', enabled: true, order: 3 },
-  { id: 'skills', label: 'Skills', enabled: true, order: 4 },
-  { id: 'awards', label: 'Awards', enabled: true, order: 5 },
+  { id: 'awards', label: 'Awards', enabled: true, order: 3 },
+  { id: 'projects', label: 'Projects', enabled: true, order: 4 },
+  { id: 'skills', label: 'Skills', enabled: true, order: 5 },
 ];
 
 export const sectionIds: SectionId[] = [

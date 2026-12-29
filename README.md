@@ -29,14 +29,14 @@
 
 <br>
 
-<p align="center"><strong>renderCV</strong> — a client-side CV / resume builder. Fill in your details, pick a template, and export a print-ready PDF. No backend, no accounts.</p>
+<p align="center"><strong>renderCV</strong> — a client-side CV / resume builder. Fill in your details, preview the Classic layout, and export a print-ready PDF. No backend, no accounts.</p>
 
 <br>
 
 ## 🔗 Links
 
 - **Demo:** [rendercv.vercel.app](https://rendercv.vercel.app)
-- **Docs:** This README + [CLAUDE.md](./CLAUDE.md)
+- **Docs:** This README
 - **Issues:** [GitHub Issues](https://github.com/H0NEYP0T-466/renderCV/issues)
 - **Contributing:** [CONTRIBUTING.md](./CONTRIBUTING.md)
 
@@ -61,7 +61,7 @@
 
 ### Prerequisites
 
-- **Node.js** >= 18
+- **Node.js** 22.12+ or 24 LTS (recommended)
 - **npm** >= 9 (or pnpm / yarn)
 
 ### Setup
@@ -93,11 +93,11 @@ npm run preview # preview dist/ locally
 
 1. **Fill your info** — name, title, contact, summary, experience, education, projects, skills, awards.
 2. **Reorder sections** — drag-and-drop with @dnd-kit.
-3. **Choose a template** — currently `Modern` (more planned).
-4. **Live preview** — A4-paginated, hard-clipped pages update as you type.
-5. **Export / Print** — renders a PDF via `@react-pdf/renderer` and triggers the browser print dialog.
+3. **Classic layout** — compact single-column serif typography, centered contact details and black section rules. Use `**bold**` in descriptions and bullets to emphasize key phrases.
+4. **Live preview** — the actual PDF is rendered onto responsive preview pages using PDF.js. Long content flows across A4 pages without section-height estimates.
+5. **Export PDF** — downloads the same PDF displayed in the preview, with selectable text, embedded fonts and clickable contact/project links. Import or export JSON to retain an editable copy.
 
-Templates are modular — drop a new folder under `src/templates/`, register it in `src/templates/index.ts`, and pick it from the UI.
+The Classic template uses the original `modern` template identifier for compatibility with existing saved résumés.
 
 <br>
 
@@ -105,14 +105,17 @@ Templates are modular — drop a new folder under `src/templates/`, register it 
 
 - 🖱️ **Drag-and-drop section reordering** (@dnd-kit)
 - 📄 **Print-ready A4 PDF export** (@react-pdf/renderer)
-- 👁️ **Live DOM-measured pagination** (no estimate undercount)
+- 👁️ **Exact PDF-based preview and automatic pagination** (PDF.js + @react-pdf/renderer)
 - 📐 **Responsive layout** across desktop / tablet / mobile
-- 🎨 **Modular template system** — swap or add templates without touching core
-- 🖼️ **Optional photo** support
+- 🎨 **Classic template** — 11 pt Liberation Serif (metrically compatible with Times New Roman), 22 pt name, 28 pt margins and blue hyperlinks
 - 📋 **Section-based editor** — summary, experience, education, projects, skills, awards
 - ⚡ **Client-side only** — no auth, no backend, no tracking
 
 <br>
+
+Browser regression test: with Python Playwright and PyMuPDF installed, run `python tests/pdf-smoke.py http://localhost:4173` against `npm run preview`. It checks selectable PDF text, clickable links, matching multi-page preview/export, local persistence and mobile layout.
+
+Bundled Liberation Serif font files are provided under the [SIL Open Font License](src/assets/fonts/LICENSE.txt). Résumé data and PDF rendering remain on the device; no external fonts or APIs are needed.
 
 ## 📂 Folder Structure
 
@@ -131,7 +134,8 @@ renderCV/
 │   │   ├── defaultResume.ts  # empty resume
 │   │   └── exampleResume.ts  # sample data
 │   ├── context/
-│   │   └── ResumeContext.tsx # global state (data, template, UI)
+│   │   ├── ResumeContext.tsx # editable résumé and section state
+│   │   └── ResumePdfContext.tsx # shared rendered PDF for preview and export
 │   ├── components/
 │   │   ├── editor/
 │   │   │   ├── EditorLayout.tsx/.css
@@ -148,25 +152,14 @@ renderCV/
 │       ├── TemplateRenderer.tsx    # switcher
 │       └── modern/
 │           ├── config.ts
-│           ├── Preview.tsx/.css    # DOM-measured paginated preview
-│           ├── ResumeDocument.tsx  # @react-pdf/renderer PDF
-│           ├── paginate.ts         # shared estimate helpers for PDF
-│           └── sections/
-│               ├── Header.tsx/.css
-│               ├── Summary.tsx
-│               ├── Experience.tsx
-│               ├── Education.tsx
-│               ├── Projects.tsx
-│               ├── Skills.tsx
-│               ├── Awards.tsx
-│               └── section-shared.css
+│           ├── Preview.tsx/.css    # actual PDF page preview
+│           └── ResumeDocument.tsx  # single source of layout and pagination
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug_report.yml
 │   │   ├── feature_request.yml
 │   │   └── config.yml
 │   └── pull_request_template.md
-├── CLAUDE.md
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── CODE_OF_CONDUCT.md
@@ -196,7 +189,7 @@ renderCV/
 ### DevOps / CI / Tools
 
 ![ESLint](https://img.shields.io/badge/ESLint-10-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22.12+-339933?style=for-the-badge&logo=node.js&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Deploy-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
 ### Cloud / Hosting
@@ -217,6 +210,7 @@ renderCV/
 | @dnd-kit/sortable | <a href="https://www.npmjs.com/package/@dnd-kit/sortable"><img src="https://img.shields.io/npm/v/@dnd-kit/sortable?style=for-the-badge&label=%40dnd-kit%2Fsortable"></a> | Sortable dnd extension |
 | @dnd-kit/utilities | <a href="https://www.npmjs.com/package/@dnd-kit/utilities"><img src="https://img.shields.io/npm/v/@dnd-kit/utilities?style=for-the-badge&label=%40dnd-kit%2Futilities"></a> | dnd coordinate helpers |
 | @react-pdf/renderer | <a href="https://www.npmjs.com/package/@react-pdf/renderer"><img src="https://img.shields.io/npm/v/@react-pdf/renderer?style=for-the-badge&label=%40react-pdf%2Frenderer"></a> | PDF generation |
+| pdfjs-dist | [PDF.js](https://www.npmjs.com/package/pdfjs-dist) | Local PDF preview |
 | lucide-react | <a href="https://www.npmjs.com/package/lucide-react"><img src="https://img.shields.io/npm/v/lucide-react?style=for-the-badge&label=lucide--react"></a> | Icon library |
 | @rolldown/binding-linux-x64-gnu | <a href="https://www.npmjs.com/package/@rolldown/binding-linux-x64-gnu"><img src="https://img.shields.io/npm/v/@rolldown/binding-linux-x64-gnu?style=for-the-badge&label=%40rolldown%2Fbinding--linux-x64-gnu"></a> | Rolldown native binding (linux) |
 

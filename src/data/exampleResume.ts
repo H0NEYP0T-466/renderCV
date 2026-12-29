@@ -2,18 +2,18 @@ import type { ResumeData } from '../types';
 
 export const exampleResume: ResumeData = {
   header: {
-    name: 'Muhammad Fezan',
+    name: 'Alex Morgan',
     title: 'Full Stack Developer',
-    email: 'm.fezan@example.com',
+    email: 'alex.morgan@example.com',
     phone: '+92 300 1234567',
     location: 'Lahore, Pakistan',
-    linkedin: 'linkedin.com/in/muhammadfezan',
-    github: 'github.com/fezan',
-    website: 'fezan.dev',
-    availability: ['Full-time', 'Remote', 'Open to Relocate'],
+    linkedin: 'https://www.linkedin.com/in/example-profile',
+    github: 'https://github.com/example',
+    website: '',
+    availability: [],
   },
   summary:
-    'Full Stack Developer with 5+ years of experience building scalable web applications. Passionate about clean code, performance optimization, and delivering exceptional user experiences. Proficient in React, Node.js, TypeScript, and cloud technologies.',
+    '',
   experience: [
     {
       id: 'exp_1',
@@ -23,7 +23,7 @@ export const exampleResume: ResumeData = {
       startDate: 'Jan 2022',
       endDate: 'Present',
       bullets: [
-        'Led development of a microservices-based e-commerce platform serving 50K+ daily users',
+        'Led development of a microservices-based e-commerce platform serving **50K+ daily users**.',
         'Reduced API response time by 40% through query optimization and caching strategies',
         'Mentored 4 junior developers and established code review best practices',
         'Implemented CI/CD pipelines reducing deployment time from 2 hours to 15 minutes',
@@ -73,7 +73,7 @@ export const exampleResume: ResumeData = {
     {
       id: 'proj_1',
       name: 'E-Commerce Platform',
-      link: 'github.com/fezan/ecommerce',
+      link: 'github.com/example/ecommerce',
       startDate: '2023',
       endDate: '2024',
       description:
@@ -83,7 +83,7 @@ export const exampleResume: ResumeData = {
     {
       id: 'proj_2',
       name: 'Task Management App',
-      link: 'github.com/fezan/taskmanager',
+      link: 'github.com/example/taskmanager',
       startDate: '2022',
       endDate: '2023',
       description:
@@ -124,7 +124,7 @@ export const exampleResume: ResumeData = {
       title: 'Best Final Year Project',
       issuer: 'University of Engineering and Technology',
       date: '2019',
-      description: 'Recognized for building an AI-powered code review tool.',
+      description: 'Recognized for a **collaborative code review tool**.',
     },
     {
       id: 'award_2',

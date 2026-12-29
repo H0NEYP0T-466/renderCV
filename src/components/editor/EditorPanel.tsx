@@ -118,7 +118,7 @@ export function EditorPanel() {
 }
 
 function SummaryEditor({ summary, onChange }: { summary: string; onChange: (v: string) => void }) {
-  return <Field label="Professional Summary" value={summary} onChange={onChange} textarea rows={4} placeholder="Brief professional summary..." />;
+  return <Field label="Professional Summary" value={summary} onChange={onChange} textarea rows={4} placeholder="Brief professional summary. Use **bold** for emphasis." />;
 }
 
 function ExperienceEditor({ experience, onChange }: { experience: ResumeData['experience']; onChange: (d: ResumeData['experience']) => void }) {
@@ -141,7 +141,8 @@ function ExperienceEditor({ experience, onChange }: { experience: ResumeData['ex
           </div>
           <Field label="Location" value={exp.location} onChange={(v) => updateItem(i, 'location', v)} placeholder="City, Country" />
           <div style={{ marginBottom: 8 }}>
-            <label style={S.label}>Bullet Points</label>
+            <Field label="Overview (optional)" value={exp.description ?? ''} onChange={(v) => updateItem(i, 'description', v)} textarea rows={2} placeholder="Short overview before the bullet points" />
+            <label style={S.label}>Bullet Points · **bold** for emphasis</label>
             <BulletEditor bullets={exp.bullets} onChange={(bullets) => updateItem(i, 'bullets', bullets)} />
           </div>
         </div>
@@ -200,7 +201,7 @@ function ProjectsEditor({ projects, onChange }: { projects: ResumeData['projects
             <Field label="Start" value={proj.startDate} onChange={(v) => updateItem(i, 'startDate', v)} placeholder="2023" />
             <Field label="End" value={proj.endDate} onChange={(v) => updateItem(i, 'endDate', v)} placeholder="Present" />
           </div>
-          <Field label="Description" value={proj.description} onChange={(v) => updateItem(i, 'description', v)} textarea rows={2} placeholder="Brief description..." />
+          <Field label="Description" value={proj.description} onChange={(v) => updateItem(i, 'description', v)} textarea rows={2} placeholder="Brief description. Use **bold** to emphasize key details." />
           <div style={{ marginBottom: 8 }}>
             <label style={S.label}>Tech Stack</label>
             <TagEditor tags={proj.techStack ?? []} onChange={(techStack) => updateItem(i, 'techStack', techStack)} />
@@ -252,7 +253,7 @@ function AwardsEditor({ awards, onChange }: { awards: ResumeData['awards']; onCh
           <Field label="Title" value={award.title} onChange={(v) => updateItem(i, 'title', v)} placeholder="Award title" />
           <Field label="Issuer" value={award.issuer} onChange={(v) => updateItem(i, 'issuer', v)} placeholder="Organization" />
           <Field label="Date" value={award.date} onChange={(v) => updateItem(i, 'date', v)} placeholder="2024" />
-          <Field label="Description" value={award.description ?? ''} onChange={(v) => updateItem(i, 'description', v)} textarea rows={2} placeholder="Brief description..." />
+          <Field label="Description" value={award.description ?? ''} onChange={(v) => updateItem(i, 'description', v)} textarea rows={2} placeholder="Brief description. Use **bold** to emphasize key details." />
         </div>
       ))}
       <button style={S.addBtn} onClick={() => onChange([...awards, { id: generateId('award'), title: '', issuer: '', date: '' }])}>

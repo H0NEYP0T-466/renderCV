@@ -2,69 +2,48 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 24px;
-  position: relative;
+  gap: 20px;
+  padding: 20px clamp(10px, 3vw, 28px) 40px;
+  width: 100%;
 }
-
-/* Hidden measurement surface — full A4 size, offscreen */
-.preview-measure {
-  position: absolute;
-  left: -10000px;
-  top: 0;
-  width: 210mm;
-  min-height: 297mm;
-  padding: 16mm;
-  box-sizing: border-box;
-  font-family: Helvetica, Arial, sans-serif;
-  font-size: 10pt;
-  line-height: 1.4;
-  visibility: hidden;
-  pointer-events: none;
-  z-index: -1;
+.preview-status {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  width:min(100%, 794px);
+  font-size:12px;
+  color:#526071;
 }
-
-.preview-page-sizer {
-  width: calc(210mm * 0.55);
-  height: calc(297mm * 0.55);
-  flex-shrink: 0;
-  overflow: hidden;
+.preview-label {
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1px;
+  color:#26364b;
 }
-
 .preview-page {
-  background: #fff;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-  box-sizing: border-box;
-  width: 210mm;
-  height: 297mm;
-  padding: 16mm;
-  font-family: Helvetica, Arial, sans-serif;
-  font-size: 10pt;
-  line-height: 1.4;
-  transform: scale(0.55);
-  transform-origin: top left;
-  overflow: hidden;
-  page-break-after: always;
+  background:#fff;
+  box-shadow:0 6px 28px rgba(15,23,42,.13);
+  width:min(100%, 794px);
+  aspect-ratio:210 / 297;
+  overflow:hidden;
 }
-
-/* Page break indicator between multi-page previews */
-.preview-page-break {
-  width: calc(210mm * 0.55);
-  margin: 8px 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.preview-page canvas {
+  display:block;
+  width:100%;
+  height:auto;
 }
-
-.preview-page-break::before,
-.preview-page-break::after {
-  content: '';
-  flex: 1;
-  border-top: 1px dashed #999;
+.preview-placeholder {
+  display:grid;
+  place-content:center;
+  color:#64748b;
+  font-size:13px;
 }
-
-.preview-page-break span {
-  font-size: 11px;
-  color: #888;
-  white-space: nowrap;
+.preview-error {
+  color:#991b1b;
+  background:#fef2f2;
+  border:1px solid #fecaca;
+  padding:12px;
+  border-radius:6px;
+  width:min(100%,794px);
 }

@@ -18,6 +18,7 @@ export interface ResumeData {
     location: string;
     startDate: string;
     endDate: string;
+    description?: string;
     bullets: string[];
   }[];
   education: {

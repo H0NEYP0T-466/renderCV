@@ -1,398 +1,210 @@
-import { Document, Page, Text, View, Link, StyleSheet } from '@react-pdf/renderer';
+import { Document, Page, Text, View, Link, StyleSheet, Font } from '@react-pdf/renderer';
+import type { ReactNode } from 'react';
 import type { ResumeData, SectionConfig } from '../../types';
 import { modernConfig } from './config';
-import { splitIntoPages, type SectionNode } from './paginate';
+import regular from '../../assets/fonts/LiberationSerif-Regular.ttf?url';
+import bold from '../../assets/fonts/LiberationSerif-Bold.ttf?url';
+
+Font.register({
+  family: modernConfig.fontFamily,
+  fonts: [
+    { src: regular, fontWeight: 400 },
+    { src: bold, fontWeight: 700 },
+  ],
+});
+// Never introduce extra hyphens in names, technical identifiers or URLs.
+Font.registerHyphenationCallback(word => [word]);
 
 interface ResumeDocumentProps {
   data: ResumeData;
   sections: SectionConfig[];
 }
 
-const accent = modernConfig.accentColor;
-
 const styles = StyleSheet.create({
   page: {
     fontFamily: modernConfig.fontFamily,
-    fontSize: modernConfig.fontSize.body,
-    color: '#333',
+    fontSize: 11,
+    color: '#000000',
     paddingTop: 28,
     paddingBottom: 28,
-    paddingHorizontal: 40,
-    lineHeight: 1.4,
+    paddingHorizontal: 28,
+    lineHeight: 1.13,
   },
-  headerBlock: {
-    marginBottom: 6,
+  header: { marginBottom: 0, textAlign: 'center' },
+  name: { fontSize: 22, fontWeight: 700, lineHeight: 1.12, marginBottom: 5 },
+  subtitle: { fontSize: 11, marginBottom: 5 },
+  contacts: {
+    flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
+    alignItems: 'center', rowGap: 2, marginBottom: 1,
   },
-  headerName: {
-    fontSize: modernConfig.fontSize.header,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-  },
-  headerTitle: {
-    fontSize: modernConfig.fontSize.section,
-    color: accent,
-    fontWeight: 'bold',
-  },
-  spacer4: { height: 4 },
-  spacer6: { height: 6, width: '100%' },
-  spacer8: { height: 8, width: '100%' },
-  spacer10: { height: 12, width: '100%' },
-  contactWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    width: '100%',
-    fontSize: modernConfig.fontSize.body - 1,
-    color: '#666',
-    lineHeight: 1.6,
-  },
-  contactItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+  contact: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%' },
   diamond: {
-    color: accent,
-    marginHorizontal: 4,
+    width: 5, height: 5, borderWidth: 0.65, borderColor: '#000',
+    transform: 'rotate(45deg)', marginHorizontal: 7,
   },
-  availabilityRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    width: '100%',
-    gap: 4,
-  },
-  availabilityTag: {
-    backgroundColor: accent + '20',
-    color: accent,
-    fontSize: modernConfig.fontSize.body - 2,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
+  link: { color: modernConfig.accentColor, textDecoration: 'none' },
+  availability: { marginTop: 3, fontSize: 10.5, textAlign: 'center' },
   sectionTitle: {
-    fontSize: modernConfig.fontSize.section,
-    fontWeight: 'bold',
-    color: accent,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    borderBottom: `1.5 solid ${accent}`,
-    paddingBottom: 2,
-    marginBottom: 4,
-    marginTop: 6,
+    fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+    borderBottomWidth: 0.85, borderBottomColor: '#000',
+    paddingBottom: 1.1, marginTop: 5.5, marginBottom: 4.5,
   },
-  summaryText: {
-    fontSize: modernConfig.fontSize.body,
-    color: '#555',
-    lineHeight: 1.5,
-    marginBottom: 4,
-  },
-  expItem: {
-    marginBottom: 4,
-    width: '100%',
-  },
-  expHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    flexWrap: 'wrap',
-    width: '100%',
-  },
-  expRole: {
-    fontSize: modernConfig.fontSize.body + 1,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-  },
-  expCompany: {
-    color: '#666',
-  },
-  expDate: {
-    fontSize: modernConfig.fontSize.body - 1,
-    color: '#999',
-  },
-  expLocation: {
-    fontSize: modernConfig.fontSize.body - 1,
-    color: '#999',
-  },
-  bulletItem: {
-    fontSize: modernConfig.fontSize.body - 1,
-    color: '#555',
-    paddingLeft: 8,
-    width: '100%',
-  },
-  eduItem: {
-    marginBottom: 6,
-    width: '100%',
-  },
-  eduHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  eduDegree: {
-    fontSize: modernConfig.fontSize.body + 1,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-  },
-  projItem: {
-    marginBottom: 4,
-    width: '100%',
-  },
-  projHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  projName: {
-    fontSize: modernConfig.fontSize.body + 1,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-  },
-  projDesc: {
-    fontSize: modernConfig.fontSize.body,
-    color: '#555',
-    marginTop: 2,
-  },
-  techTag: {
-    fontSize: modernConfig.fontSize.body - 2,
-    color: accent,
-    backgroundColor: accent + '15',
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    borderRadius: 3,
-    marginRight: 3,
-    marginTop: 2,
-  },
-  skillsRow: {
-    flexDirection: 'row',
-    width: '100%',
-    marginBottom: 3,
-    flexWrap: 'wrap',
-  },
-  skillCategory: {
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  skillItems: {
-    color: '#666',
-  },
-  awardItem: {
-    marginBottom: 5,
-    width: '100%',
-  },
-  awardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  awardTitle: {
-    fontSize: modernConfig.fontSize.body + 1,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-  },
+  item: { marginBottom: 2.5 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+  rowLeft: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  rowRight: { flexShrink: 0, textAlign: 'right', maxWidth: '40%' },
+  bold: { fontWeight: 700 },
+  experienceBullet: { marginBottom: 0 },
+  projectBullet: { flexDirection: 'row', paddingLeft: 10, marginTop: 0.4 },
+  bulletMark: { width: 12, flexShrink: 0 },
+  bulletContent: { width: 515, flexShrink: 1, minWidth: 0 },
+  tech: { paddingLeft: 22 },
+  skillRow: { marginBottom: 0 },
 });
 
-function makeContactRow(data: ResumeData) {
-  const parts = [
-    data.header.email,
-    data.header.phone,
-    data.header.location,
-    data.header.linkedin,
-    data.header.github,
-    data.header.website,
-  ].filter(Boolean);
-
-  return (
-    <View style={styles.contactWrap} wrap>
-      {parts.map((part, i) => (
-        <View key={i} style={styles.contactItem}>
-          {i > 0 && <Text style={styles.diamond}>·</Text>}
-          {part?.startsWith('http') || part?.includes('linkedin') || part?.includes('github') ? (
-            <Link src={`https://${part}`} style={{ color: '#666', textDecoration: 'none' }}>
-              <Text>{part}</Text>
-            </Link>
-          ) : (
-            <Text>{part}</Text>
-          )}
-        </View>
-      ))}
-    </View>
-  );
+// A restricted emphasis syntax allows the same highlighting as the reference
+// while preserving searchable text and avoiding HTML injection.
+function RichText({ value }: { value: string }) {
+  return <>{value.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**')
+      ? <Text key={i} style={styles.bold}>{part.slice(2, -2)}</Text>
+      : part
+  )}</>;
 }
 
-function renderHeader(data: ResumeData) {
-  return (
-    <View style={styles.headerBlock} wrap={false}>
-      <Text style={styles.headerName}>{data.header.name}</Text>
-      <View style={styles.spacer10} />
-      <Text style={styles.headerTitle}>{data.header.title}</Text>
-      <View style={styles.spacer6} />
-      {makeContactRow(data)}
-      {data.header.availability.length > 0 && (
-        <>
-          <View style={styles.spacer6} />
-          <View style={styles.availabilityRow}>
-            {data.header.availability.map((tag: string, i: number) => (
-              <Text key={i} style={styles.availabilityTag}>
-                {tag}
-              </Text>
-            ))}
-          </View>
-        </>
-      )}
-    </View>
-  );
+function webLink(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed || /\s/.test(trimmed)) return undefined;
+  try {
+    const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed);
+    if (!['https:', 'http:'].includes(url.protocol) || !url.hostname.includes('.')) return undefined;
+    return url.href;
+  } catch { return undefined; }
 }
 
-function renderSection(node: SectionNode): React.ReactNode {
-  const id = node.id;
-  const data = node.data;
+function dateRange(start: string, end: string) {
+  return [start.trim(), end.trim()].filter(Boolean).join(' — ');
+}
 
+function Header({ header }: { header: ResumeData['header'] }) {
+  const contacts = [
+    { value: header.phone, label: header.phone, url: header.phone ? 'tel:' + header.phone.replace(/[^+\d]/g, '') : undefined },
+    { value: header.email, label: header.email, url: header.email ? 'mailto:' + header.email.trim() : undefined },
+    { value: header.location, label: header.location, url: undefined },
+    { value: header.github, label: 'GitHub', url: webLink(header.github ?? '') },
+    { value: header.linkedin, label: 'LinkedIn', url: webLink(header.linkedin ?? '') },
+    { value: header.website, label: 'Website', url: webLink(header.website ?? '') },
+  ].filter(item => item.value?.trim());
+
+  return <View style={styles.header} wrap={false}>
+    <Text style={styles.name}>{header.name.trim() || 'Your Name'}</Text>
+    {header.title.trim() ? <Text style={styles.subtitle}>{header.title}</Text> : null}
+    {contacts.length ? <View style={styles.contacts}>
+      {contacts.map((item, i) => <View style={styles.contact} key={i}>
+        {i > 0 ? <View style={styles.diamond} /> : null}
+        {item.url
+          ? <Link src={item.url} style={styles.link}>{item.label}</Link>
+          : <Text>{item.value}</Text>}
+      </View>)}
+    </View> : null}
+    {header.availability.filter(s => s.trim()).length ? <Text style={styles.availability}>{header.availability.filter(s => s.trim()).join(' · ')}</Text> : null}
+  </View>;
+}
+
+function Heading({ children }: { children: string }) {
+  // Keep a title with the first entry instead of estimating whole sections.
+  return <Text style={styles.sectionTitle} minPresenceAhead={24}>{children}</Text>;
+}
+
+function Row({ left, right }: { left: ReactNode; right?: string }) {
+  return <View style={styles.row} wrap={false}>
+    <Text style={styles.rowLeft}>{left}</Text>
+    {right ? <Text style={styles.rowRight}>{right}</Text> : null}
+  </View>;
+}
+
+function ProjectBullet({ value }: { value: string }) {
+  return <View style={styles.projectBullet}>
+    <Text style={styles.bulletMark}>•</Text>
+    <Text style={styles.bulletContent}><RichText value={value} /></Text>
+  </View>;
+}
+
+function renderSection(id: SectionConfig['id'], data: ResumeData) {
   switch (id) {
-    case 'summary': {
-      const text = data as string;
-      if (!text?.trim()) return null;
-      return (
-        <View key="summary" wrap={false}>
-          <Text style={styles.sectionTitle}>Summary</Text>
-          <Text style={styles.summaryText}>{text}</Text>
-        </View>
-      );
-    }
+    case 'summary':
+      return data.summary?.trim() ? <View key={id}><Heading>Summary</Heading><Text><RichText value={data.summary} /></Text></View> : null;
     case 'experience': {
-      const list = (data as ResumeData['experience']).filter((e) => e.company || e.role);
-      if (list.length === 0) return null;
-      return (
-        <View key="experience" wrap={false}>
-          <Text style={styles.sectionTitle}>Experience</Text>
-          {list.map((exp) => (
-            <View key={exp.id} style={styles.expItem} wrap={false}>
-              <View style={styles.expHeader}>
-                <Text>
-                  <Text style={styles.expRole}>{exp.role}</Text>
-                  <Text style={styles.expCompany}> — {exp.company}</Text>
-                </Text>
-                <Text style={styles.expDate}>
-                  {exp.startDate} – {exp.endDate}
-                </Text>
-              </View>
-              {exp.location ? <Text style={styles.expLocation}>{exp.location}</Text> : null}
-              {exp.bullets
-                .filter((b) => b.trim())
-                .map((bullet, i) => (
-                  <Text key={i} style={styles.bulletItem}>
-                    {'•'} {bullet}
-                  </Text>
-                ))}
-            </View>
-          ))}
-        </View>
-      );
+      const list = data.experience.filter(e => e.role.trim() || e.company.trim() || e.description?.trim() || e.bullets.some(b => b.trim()));
+      return list.length ? <View key={id}>
+        <Heading>Experience</Heading>
+        {list.map(e => <View key={e.id} style={styles.item}>
+          <View wrap={false} minPresenceAhead={12}>
+            <Row left={<Text style={styles.bold}>{e.role}</Text>} right={dateRange(e.startDate, e.endDate)} />
+            {e.company || e.location ? <Row left={e.company} right={e.location} /> : null}
+          </View>
+          {e.description?.trim() ? <Text><RichText value={e.description} /></Text> : null}
+          {e.bullets.filter(b => b.trim()).map((b, i) => <Text key={i} style={styles.experienceBullet}>- <RichText value={b.replace(/^[-•]\s+/, '')} /></Text>)}
+        </View>)}
+      </View> : null;
     }
     case 'education': {
-      const list = data as ResumeData['education'];
-      if (list.length === 0) return null;
-      return (
-        <View key="education" wrap={false}>
-          <Text style={styles.sectionTitle}>Education</Text>
-          {list.map((edu) => (
-            <View key={edu.id} style={styles.eduItem} wrap={false}>
-              <View style={styles.eduHeader}>
-                <Text style={styles.eduDegree}>{edu.degree}</Text>
-                <Text style={styles.expDate}>
-                  {edu.startDate} – {edu.endDate}
-                </Text>
-              </View>
-              <Text style={styles.expLocation}>
-                {edu.school}{edu.location ? ` — ${edu.location}` : ''}
-                {edu.gpa ? ` | GPA: ${edu.gpa}` : ''}
-              </Text>
-            </View>
-          ))}
-        </View>
-      );
-    }
-    case 'projects': {
-      const list = data as ResumeData['projects'];
-      if (list.length === 0) return null;
-      return (
-        <View key="projects" wrap={false}>
-          <Text style={styles.sectionTitle}>Projects</Text>
-          {list.map((proj) => (
-            <View key={proj.id} style={styles.projItem} wrap={false}>
-              <View style={styles.projHeader}>
-                <Text style={styles.projName}>
-                  {proj.name}
-                  {proj.link ? ` (${proj.link})` : ''}
-                </Text>
-                <Text style={styles.expDate}>
-                  {proj.startDate} – {proj.endDate}
-                </Text>
-              </View>
-              <Text style={styles.projDesc}>{proj.description}</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 }}>
-                {proj.techStack?.map((tech, i) => (
-                  <Text key={i} style={styles.techTag}>
-                    {tech}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          ))}
-        </View>
-      );
-    }
-    case 'skills': {
-      const validGroups = (data as ResumeData['skills']).filter(
-        (g) => g.category && g.items.length > 0
-      );
-      if (validGroups.length === 0) return null;
-      return (
-        <View key="skills" wrap={false}>
-          <Text style={styles.sectionTitle}>Skills</Text>
-          {validGroups.map((group, i) => (
-            <View key={i} style={styles.skillsRow} wrap={false}>
-              <Text style={styles.skillCategory}>{group.category}: </Text>
-              <Text style={styles.skillItems}>{group.items.join(', ')}</Text>
-            </View>
-          ))}
-        </View>
-      );
+      const list = data.education.filter(e => e.degree.trim() || e.school.trim());
+      return list.length ? <View key={id}>
+        <Heading>Education</Heading>
+        {list.map(e => <View key={e.id} style={styles.item} wrap={false}>
+          <Row left={<><Text style={styles.bold}>{e.degree}</Text>{e.degree && e.school ? ', ' : ''}{e.school}{e.gpa ? ' (GPA: ' + e.gpa + ')' : ''}</>} right={e.location}/>
+          {dateRange(e.startDate, e.endDate) ? <Row left="" right={dateRange(e.startDate, e.endDate)} /> : null}
+        </View>)}
+      </View> : null;
     }
     case 'awards': {
-      const list = data as ResumeData['awards'];
-      if (list.length === 0) return null;
-      return (
-        <View key="awards" wrap={false}>
-          <Text style={styles.sectionTitle}>Awards</Text>
-          {list.map((award) => (
-            <View key={award.id} style={styles.awardItem} wrap={false}>
-              <View style={styles.awardHeader}>
-                <Text style={styles.awardTitle}>{award.title}</Text>
-                <Text style={styles.expDate}>{award.date}</Text>
-              </View>
-              <Text style={styles.expLocation}>
-                {award.issuer}
-                {award.description ? ` — ${award.description}` : ''}
-              </Text>
-            </View>
-          ))}
-        </View>
-      );
+      const list = data.awards.filter(a => a.title.trim() || a.issuer.trim() || a.description?.trim());
+      return list.length ? <View key={id}>
+        <Heading>Awards</Heading>
+        {list.map(a => <View style={styles.item} key={a.id}>
+          <View wrap={false} minPresenceAhead={a.description ? 12 : 0}>
+            <Text style={styles.bold}>{a.title}</Text>
+            {a.issuer || a.date ? <Row left={a.issuer} right={a.date} /> : null}
+          </View>
+          {a.description ? <Text><RichText value={a.description} /></Text> : null}
+        </View>)}
+      </View> : null;
     }
-    default:
-      return null;
+    case 'projects': {
+      const list = data.projects.filter(p => p.name.trim() || p.description.trim() || p.techStack?.some(s => s.trim()));
+      return list.length ? <View key={id}>
+        <Heading>Projects</Heading>
+        {list.map(p => {
+          const url = webLink(p.link ?? '');
+          return <View key={p.id} style={styles.item}>
+            <View wrap={false} minPresenceAhead={p.description || p.techStack?.length ? 12 : 0}>
+              <Row left={<><Text style={styles.bold}>{p.name}</Text>{url ? <Text> <Link src={url} style={styles.link}>Link</Link></Text> : p.link ? <Text> ({p.link})</Text> : null}</>} right={dateRange(p.startDate, p.endDate)} />
+            </View>
+            {p.description.split(/\r?\n/).filter(s => s.trim()).map((s, i) => <ProjectBullet key={i} value={s.replace(/^[-•]\s+/, '')} />)}
+            {p.techStack?.filter(s => s.trim()).length ? <Text style={styles.tech}><Text style={styles.bold}>Technologies: </Text>{p.techStack.filter(s => s.trim()).join(', ')}</Text> : null}
+          </View>;
+        })}
+      </View> : null;
+    }
+    case 'skills': {
+      const list = data.skills.filter(g => g.category.trim() && g.items.some(s => s.trim()));
+      return list.length ? <View key={id}><Heading>Skills</Heading>
+        {list.map((g, i) => <Text key={i} style={styles.skillRow}><Text style={styles.bold}>{g.category}:  </Text>{g.items.filter(s => s.trim()).join(', ')}</Text>)}
+      </View> : null;
+    }
+    default: return null;
   }
 }
 
 export function ResumeDocument({ data, sections }: ResumeDocumentProps) {
-  const pages = splitIntoPages(data, sections);
-
-  return (
-    <Document>
-      {pages.map((pageNodes, idx) => (
-        <Page key={idx} size="A4" orientation="portrait" style={styles.page}>
-          {idx === 0 && renderHeader(data)}
-          {pageNodes.map((node) => renderSection(node))}
-        </Page>
-      ))}
-    </Document>
-  );
+  const ordered = [...sections].filter(s => s.enabled).sort((a, b) => a.order - b.order);
+  // React PDF performs real line-based page wrapping. Long entries can flow
+  // over the next page, unlike the former section-height estimate.
+  return <Document title={data.header.name.trim() ? data.header.name + ' — Résumé' : 'Résumé'} creator="renderCV" language="en">
+    <Page size="A4" orientation="portrait" style={styles.page} wrap>
+      <Header header={data.header}/>
+      {ordered.map(s => renderSection(s.id, data))}
+    </Page>
+  </Document>;
 }

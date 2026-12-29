@@ -35,7 +35,7 @@
 
 ## 🔗 Links
 
-- **Demo:** [rendercv.vercel.app](https://rendercv.vercel.app)
+- **Demo:** [render-cv-six.vercel.app](https://render-cv-six.vercel.app)
 - **Docs:** This README
 - **Issues:** [GitHub Issues](https://github.com/H0NEYP0T-466/renderCV/issues)
 - **Contributing:** [CONTRIBUTING.md](./CONTRIBUTING.md)
